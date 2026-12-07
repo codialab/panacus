@@ -10,7 +10,7 @@ use std::str::{self, FromStr};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /* private use */
-use crate::io::bufreader_from_compressed_gfa;
+use crate::io::bufreader_from_compressed_file;
 use crate::util::*;
 use crate::util::{CountType, ItemIdSize};
 use serde::{Deserialize, Serialize};
@@ -276,7 +276,7 @@ impl GraphStorage {
         let mut edge_id: ItemIdSize = 1;
 
         let mut buf = vec![];
-        let mut data = bufreader_from_compressed_gfa(gfa_file);
+        let mut data = bufreader_from_compressed_file(gfa_file);
         while data.read_until(b'\n', &mut buf).unwrap_or(0) > 0 {
             if buf[0] == b'L' {
                 let edge = Edge::from_link(&buf[..], node2id, true);
@@ -301,7 +301,7 @@ impl GraphStorage {
 
     pub fn parse_nodes_gfa(gfa_file: &str, k: Option<usize>) -> NodesWithMetadata {
         let mut buf = vec![];
-        let mut data = bufreader_from_compressed_gfa(gfa_file);
+        let mut data = bufreader_from_compressed_file(gfa_file);
         let mut count_nodes = 0;
         while data.read_until(b'\n', &mut buf).unwrap_or(0) > 0 {
             if buf[0] == b'S' || buf[0] == b'Q' {
@@ -324,7 +324,7 @@ impl GraphStorage {
         let mut meta_node_id = 0;
 
         let mut buf = vec![];
-        let mut data = bufreader_from_compressed_gfa(gfa_file);
+        let mut data = bufreader_from_compressed_file(gfa_file);
         while data.read_until(b'\n', &mut buf).unwrap_or(0) > 0 {
             if buf[0] == b'S' {
                 let mut iter = buf[2..].iter();

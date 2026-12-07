@@ -4,11 +4,11 @@ use std::io::{BufRead, BufReader, Read};
 use std::io::{Error, ErrorKind};
 use std::str::{self, FromStr};
 
-pub fn bufreader_from_compressed_gfa(gfa_file: &str) -> BufReader<Box<dyn Read + Send>> {
-    log::info!("loading graph from {}", &gfa_file);
-    if let Ok(f) = std::fs::File::open(gfa_file) {
-        let reader: Box<dyn Read + Send> = if gfa_file.ends_with(".gz") {
-            log::info!("assuming that {} is gzip compressed..", &gfa_file);
+pub fn bufreader_from_compressed_file(file: &str) -> BufReader<Box<dyn Read + Send>> {
+    log::info!("loading file from {}", &file);
+    if let Ok(f) = std::fs::File::open(file) {
+        let reader: Box<dyn Read + Send> = if file.ends_with(".gz") {
+            log::info!("assuming that {} is gzip compressed..", &file);
             Box::new(MultiGzDecoder::new(f))
         } else {
             Box::new(f)
@@ -17,7 +17,7 @@ pub fn bufreader_from_compressed_gfa(gfa_file: &str) -> BufReader<Box<dyn Read +
     } else {
         log::error!(
             "Could not read file {}, please make sure it exists and is readable!",
-            gfa_file
+            file
         );
         panic!("Could not read input file!")
     }

@@ -21,7 +21,7 @@ use std::{collections::HashMap, str};
 
 pub use abacus::AbacusByTotal;
 
-use crate::io::bufreader_from_compressed_gfa;
+use crate::io::bufreader_from_compressed_file;
 use crate::util::{ActiveTable, IntervalContainer, ItemTable};
 
 mod abacus;
@@ -506,7 +506,7 @@ impl GfaParser {
     }
 
     pub fn get_abacus_by_total(&self) -> (AbacusByTotal, PathLens, PathCollection) {
-        let mut data = bufreader_from_compressed_gfa(&self.filename);
+        let mut data = bufreader_from_compressed_file(&self.filename);
         let (abacus, path_lens) = AbacusByTotal::from_gfa(
             &mut data,
             &self.graph_mask,
@@ -526,7 +526,7 @@ impl GfaParser {
         paths_to_collect: &[PathSegment],
     ) -> anyhow::Result<ItemTableWithMetatdata> {
         log::info!("parsing path + walk sequences");
-        let mut data = bufreader_from_compressed_gfa(&self.filename);
+        let mut data = bufreader_from_compressed_file(&self.filename);
         let (item_table, exclude_table, subset_covered_bps, paths_len, collected_paths) =
             parse_gfa_paths_walks(
                 &mut data,

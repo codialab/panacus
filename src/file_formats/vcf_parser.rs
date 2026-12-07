@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     analyses::info::FileInfo, coverage_matrix::CoverageMatrix, file_formats::FileFormatParser,
-    hist::Hist,
+    hist::Hist, io::bufreader_from_compressed_file,
 };
 
 pub struct VcfParser {
@@ -26,8 +26,7 @@ pub struct VcfParser {
 
 impl FileFormatParser for VcfParser {
     fn generate_hist(self: Box<Self>) -> crate::hist::Hist {
-        let file = File::open(&self.filename).expect("Can read file");
-        let buf_reader = BufReader::new(file);
+        let buf_reader = bufreader_from_compressed_file(&self.filename);
         self.generate_hist_from_reader(buf_reader)
     }
 

@@ -13,7 +13,7 @@ use crate::{
         walk_splitter::{WalkByteSplitter, WalkSplitter},
         ItemId, Orientation,
     },
-    io::bufreader_from_compressed_gfa,
+    io::bufreader_from_compressed_file,
 };
 
 lazy_static! {
@@ -153,12 +153,12 @@ impl Grammar {
     }
 
     pub fn parse_gfa(&mut self, filename: &str, graph_storage: &GraphStorage) {
-        let buf = bufreader_from_compressed_gfa(filename);
+        let buf = bufreader_from_compressed_file(filename);
         self.parse_buffer(buf, graph_storage);
     }
 
     pub fn parse_gfa_parallel(&mut self, filename: &str, graph_storage: &mut GraphStorage) {
-        let buf = bufreader_from_compressed_gfa(filename);
+        let buf = bufreader_from_compressed_file(filename);
         self.parse_buffer_in_parallel(buf, graph_storage);
     }
 

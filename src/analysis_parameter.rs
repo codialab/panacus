@@ -26,8 +26,8 @@ use crate::OutputFormat;
 pub enum FileRun {
     Hist {
         file: String,
-        #[serde(default)]
-        count_type: CountType,
+        /// Name of the histogram column to use, the first one if not set
+        count_type: Option<String>,
         analyses: Vec<AnalysisParameter>,
     },
     Gfa {

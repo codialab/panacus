@@ -513,7 +513,10 @@ fn get_file_parser(
                 )),
                 "Histogram input only supports histogram and growth analyses"
             );
-            Ok((Box::new(HistParser::new(&file, count_type)?), analyses))
+            Ok((
+                Box::new(HistParser::new(&file, count_type.as_deref())?),
+                analyses,
+            ))
         }
         FileRun::Gfa {
             graph,

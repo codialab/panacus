@@ -95,6 +95,55 @@ fn growth_from_generated_histogram_matches_gfa() -> Result<(), Box<dyn std::erro
 }
 
 #[test]
+fn growth_from_vcf_histogram_matches_vcf() -> Result<(), Box<dyn std::error::Error>> {
+    let mut vcf = Builder::new().suffix(".vcf").tempfile()?;
+    writeln!(
+        vcf,
+        "##fileformat=VCFv4.2\n\
+         #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts1\ts2\ts3\n\
+         chr1\t10\t.\tA\tACGT\t.\t.\t.\tGT\t0|1\t0|0\t1|1\n\
+         chr1\t20\t.\tA\tC\t.\t.\t.\tGT\t0|1\t0|0\t0|0"
+    )?;
+    let mut yaml = Builder::new().suffix(".yaml").tempfile()?;
+    writeln!(
+        yaml,
+        "- !Vcf\n  file: {}\n  analyses:\n    - !Growth\n      add_hist: true\n- !Config\n  output: Txt",
+        vcf.path().display()
+    )?;
+    let table_of = |args: &[&std::ffi::OsStr]| -> Result<String, Box<dyn std::error::Error>> {
+        let assert = Command::cargo_bin("panacus")?.args(args).assert().success();
+        Ok(String::from_utf8(assert.get_output().stdout.clone())?
+            .lines()
+            .filter(|line| !line.is_empty() && !line.starts_with('#'))
+            .collect::<Vec<_>>()
+            .join("\n"))
+    };
+    let expected = table_of(&["report".as_ref(), yaml.path().as_os_str()])?;
+    assert!(expected.contains("count\tAltAlleleLength\tAltAlleleLength\n"));
+
+    let mut file = Builder::new().suffix(".tsv").tempfile()?;
+    writeln!(file, "{}", expected)?;
+    let tsv = file.path().as_os_str();
+    let growth = table_of(&["growth".as_ref(), tsv, "--hist".as_ref()])?;
+    assert_eq!(growth, expected);
+    let count = "--count=AltAlleleLength".as_ref();
+    let growth = table_of(&["growth".as_ref(), tsv, "--hist".as_ref(), count])?;
+    assert_eq!(growth, expected);
+    Ok(())
+}
+
+#[test]
+fn growth_rejects_unknown_count_for_graphs() -> Result<(), Box<dyn std::error::Error>> {
+    Command::cargo_bin("panacus")?
+        .args(["growth", "tests/test_files/t_groups.gfa"])
+        .args(["--count", "AltAlleleLength"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("node, bp, edge"));
+    Ok(())
+}
+
+#[test]
 fn growth_rejects_invalid_tsv_and_gfa_only_options() -> Result<(), Box<dyn std::error::Error>> {
     let mut file = Builder::new().suffix(".tsv").tempfile()?;
     writeln!(file, "panacus\thist\ncoverage\tnode\n1\tbad")?;

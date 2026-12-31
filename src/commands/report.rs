@@ -56,7 +56,7 @@ const TEMPLATE: &str = "- !Gfa
 #
 #- !Hist
 #  file: ../histograms/my_hist.tsv
-#  count_type: Node
+#  count_type: node # name of the histogram column, default: the first one
 #  analyses:
 #    - !Hist
 #    - !Growth
